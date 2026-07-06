@@ -1,6 +1,7 @@
 import { connect } from "./stream.ts";
 import { AppState } from "./state.ts";
 import { createEventList } from "./views/eventlist.ts";
+import { createSwimlanes } from "./views/swimlane/view.ts";
 
 type ViewName = "events" | "lanes" | "trail";
 interface View {
@@ -17,10 +18,11 @@ const viewSwitch = document.getElementById("view-switch")!;
 // View registry — lanes (M2) and trail (M3) slot in here.
 const factories: Partial<Record<ViewName, (root: HTMLElement, s: AppState) => View>> = {
   events: createEventList,
+  lanes: createSwimlanes,
 };
 
-let currentName: ViewName = "events";
-let currentView: View = factories.events!(main, state);
+let currentName: ViewName = "lanes";
+let currentView: View = factories.lanes!(main, state);
 
 function switchView(name: ViewName): void {
   const factory = factories[name];
