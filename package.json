@@ -1,0 +1,23 @@
+{
+  "name": "beholder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Live visual map of Claude Code activity in a codebase",
+  "type": "module",
+  "bin": {
+    "beholder": "bin/beholder.ts"
+  },
+  "scripts": {
+    "serve": "node bin/beholder.ts serve",
+    "dev": "node scripts/dev.ts",
+    "build": "esbuild src/client/main.ts --bundle --format=esm --outfile=public/app.js",
+    "fake": "node bin/beholder.ts fake",
+    "test": "node --test 'test/*.test.ts'",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>beholder</title>
+  <style>
+    :root {
+      --bg: #12141a;
+      --panel: #1a1d26;
+      --border: #2a2e3c;
+      --text: #d5d9e4;
+      --dim: #7a8194;
+      --read: #5aa9e6;
+      --edit: #f4a259;
+      --write: #f4a259;
+      --command: #9d8cff;
+      --search: #6b7280;
+      --prompt: #4ade80;
+      --fail: #ef4444;
+      font-size: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex: none;
+    }
+    header h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: 0.04em; }
+    header h1 .eye { color: var(--edit); }
+    select, button {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button.active { border-color: var(--read); color: var(--read); }
+    #conn { margin-left: auto; font-size: 12px; color: var(--dim); }
+    #conn.live { color: var(--prompt); }
+    main { flex: 1; min-height: 0; position: relative; }
+    .view { position: absolute; inset: 0; overflow: auto; }
+
+    /* event list view */
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    td { padding: 3px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td.time { color: var(--dim); width: 80px; }
+    td.kind { width: 90px; font-weight: 600; }
+    td.path { overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+    td.detail { color: var(--dim); overflow: hidden; text-overflow: ellipsis; max-width: 34vw; }
+    tr.fail td.kind { color: var(--fail) !important; }
+    .k-read { color: var(--read); }
+    .k-edit, .k-write { color: var(--edit); }
+    .k-command { color: var(--command); }
+    .k-search { color: var(--search); }
+    .k-prompt { color: var(--prompt); }
+    .k-task, .k-other { color: var(--dim); }
+    .k-session-start, .k-session-end, .k-subagent-start, .k-subagent-stop { color: var(--dim); font-style: italic; }
+    tr.prompt-row td { border-top: 2px solid var(--prompt); }
+
+    .empty {
+      display: flex;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      color: var(--dim);
+      flex-direction: column;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><span class="eye">◉</span> beholder</h1>
+    <select id="session-picker"></select>
+    <div id="view-switch">
+      <button data-view="events" class="active">events</button>
+      <button data-view="lanes">lanes</button>
+      <button data-view="trail">trail</button>
+    </div>
+    <span id="conn">connecting…</span>
+  </header>
+  <main id="main"></main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
