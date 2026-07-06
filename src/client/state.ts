@@ -71,7 +71,8 @@ export class AppState {
     session.info.lastEventAt = ev.ts;
     if (ev.cwd && !session.info.cwd) session.info.cwd = ev.cwd;
     if (ev.kind === "session-end") session.info.ended = true;
-    if (ev.path && !session.fileSet.has(ev.path)) {
+    const isFileTouch = ev.kind === "read" || ev.kind === "edit" || ev.kind === "write";
+    if (ev.path && isFileTouch && !session.fileSet.has(ev.path)) {
       session.fileSet.add(ev.path);
       session.files.push(ev.path);
     }

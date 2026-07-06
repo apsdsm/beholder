@@ -2,6 +2,7 @@ import { connect } from "./stream.ts";
 import { AppState } from "./state.ts";
 import { createEventList } from "./views/eventlist.ts";
 import { createSwimlanes } from "./views/swimlane/view.ts";
+import { createTrailGraph } from "./views/trail/graph.ts";
 
 type ViewName = "events" | "lanes" | "trail";
 interface View {
@@ -19,6 +20,7 @@ const viewSwitch = document.getElementById("view-switch")!;
 const factories: Partial<Record<ViewName, (root: HTMLElement, s: AppState) => View>> = {
   events: createEventList,
   lanes: createSwimlanes,
+  trail: createTrailGraph,
 };
 
 let currentName: ViewName = "lanes";

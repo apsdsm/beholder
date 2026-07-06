@@ -135,6 +135,43 @@
     .lane-tooltip .dim { color: var(--dim); }
     .k-fail { color: var(--fail); }
 
+    /* trail graph view */
+    .trail-view { position: absolute; inset: 0; overflow: hidden; padding: 12px; }
+    .trail-svg { display: block; }
+    .cluster-box { fill: var(--panel); stroke: var(--border); }
+    .cluster-label {
+      fill: var(--dim);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: ui-monospace, Menlo, monospace;
+    }
+    .edges path { fill: none; stroke: var(--read); stroke-width: 1.6; }
+    .hop-labels circle { fill: var(--bg); stroke: var(--read); stroke-width: 1; }
+    .hop-labels text {
+      fill: var(--read);
+      font-size: 8px;
+      text-anchor: middle;
+      font-family: ui-monospace, Menlo, monospace;
+    }
+    .nodes circle.n-cold { fill: var(--bg); stroke: var(--border); stroke-width: 1; }
+    .nodes circle.n-read { fill: var(--bg); stroke: var(--read); stroke-width: 1.5; }
+    .nodes circle.n-edit { fill: var(--edit); stroke: none; }
+    .nodes circle.n-current {
+      stroke: var(--prompt);
+      stroke-width: 2.5;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    .nodes circle:hover { stroke: #fff; stroke-width: 2; }
+    .current-label {
+      fill: var(--prompt);
+      font-size: 11px;
+      text-anchor: middle;
+      font-family: ui-monospace, Menlo, monospace;
+    }
+    @keyframes pulse {
+      50% { stroke-opacity: 0.35; }
+    }
+
     .empty {
       display: flex;
       height: 100%;
