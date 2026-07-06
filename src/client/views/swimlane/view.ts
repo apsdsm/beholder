@@ -1,6 +1,6 @@
 import type { AppState } from "../../state.ts";
 import { LaneModel, ROW_HEIGHT } from "./lanes.ts";
-import { TimeAxis } from "./axis.ts";
+import { TimeAxis, GAP_THRESHOLD_MS } from "./axis.ts";
 import { LaneRenderer, RULER_H, type HitResult } from "./renderer.ts";
 import { attachInteractions } from "./interact.ts";
 
@@ -15,6 +15,7 @@ export function createSwimlanes(root: HTMLElement, state: AppState): { render: (
   wrap.innerHTML = `
     <div class="lanes-toolbar">
       <button class="follow-btn">⏵ follow</button>
+      <button class="gaps-btn active" title="compress idle gaps > 30s">≈ gaps</button>
       <button class="expand-btn">expand all</button>
       <button class="collapse-btn">collapse all</button>
       <span class="lanes-hint">drag/scroll to pan · ctrl+scroll to zoom</span>
@@ -80,6 +81,27 @@ export function createSwimlanes(root: HTMLElement, state: AppState): { render: (
     }
   });
   followBtn.addEventListener("click", () => axis.engageFollow());
+  const gapsBtn = wrap.querySelector<HTMLButtonElement>(".gaps-btn")!;
+  gapsBtn.addEventListener("click", () => {
+    axis.toggleCompress();
+    gapsBtn.classList.toggle("active", axis.compress);
+  });
+
+  // Recompute compressed gaps when the event stream grows.
+  let gapSessionId: string | null = null;
+  let gapEventCount = -1;
+  function syncGaps(session: NonNullable<typeof state.selected>): void {
+    if (session.info.sessionId === gapSessionId && session.events.length === gapEventCount) return;
+    gapSessionId = session.info.sessionId;
+    gapEventCount = session.events.length;
+    const ranges: Array<{ start: number; end: number }> = [];
+    for (let i = 1; i < session.events.length; i++) {
+      const prev = session.events[i - 1]!.ts;
+      const cur = session.events[i]!.ts;
+      if (cur - prev > GAP_THRESHOLD_MS) ranges.push({ start: prev, end: cur });
+    }
+    axis.setGaps(ranges);
+  }
 
   // Live sessions follow wall-clock; ended sessions pin to their last event
   // so follow mode frames the actual activity instead of empty present time.
@@ -122,6 +144,7 @@ export function createSwimlanes(root: HTMLElement, state: AppState): { render: (
     const session = state.selected;
     if (session) {
       if (model.sync(session)) labelsStale = true;
+      syncGaps(session);
       if (labelsStale) {
         rebuildLabels();
         labelsStale = false;

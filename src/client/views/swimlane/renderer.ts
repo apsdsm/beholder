@@ -105,6 +105,30 @@ export class LaneRenderer {
         ctx.fillStyle = COLORS.rowAlt;
         ctx.fillRect(0, y, w, ROW_HEIGHT);
       }
+    }
+
+    // compressed-gap bands sit above row backgrounds, below marks
+    for (const band of this.axis.gapBands(now)) {
+      ctx.fillStyle = "#0c0e13";
+      ctx.fillRect(band.x0, RULER_H, band.x1 - band.x0, h - RULER_H);
+      ctx.strokeStyle = COLORS.grid;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(band.x0 + 0.5, RULER_H);
+      ctx.lineTo(band.x0 + 0.5, h);
+      ctx.moveTo(band.x1 + 0.5, RULER_H);
+      ctx.lineTo(band.x1 + 0.5, h);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = COLORS.ruler;
+      ctx.textAlign = "center";
+      ctx.fillText(band.label, (band.x0 + band.x1) / 2, RULER_H / 2);
+      ctx.textAlign = "left";
+    }
+
+    for (let i = firstRow; i <= lastRow; i++) {
+      const row = this.model.rows[i]!;
+      const y = RULER_H + i * ROW_HEIGHT - this.scrollY;
       this.drawRowMarks(row, y, viewStart, viewEnd, now);
     }
 

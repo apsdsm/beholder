@@ -37,8 +37,12 @@ function serveStatic(res: http.ServerResponse, urlPath: string): void {
   fs.createReadStream(file).pipe(res);
 }
 
-export function startServer(opts: { dumpRaw?: boolean; persist?: boolean } = {}): http.Server {
+export function startServer(opts: { dumpRaw?: boolean; persist?: boolean; resume?: boolean } = {}): http.Server {
   const store = new Store({ persist: opts.persist });
+  if (opts.resume) {
+    const n = store.loadFromDisk();
+    if (n > 0) console.log(`resumed ${n} events from today's persisted sessions`);
+  }
 
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", `http://127.0.0.1:${PORT}`);

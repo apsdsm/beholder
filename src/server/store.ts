@@ -27,6 +27,31 @@ export class Store {
     if (this.persist) fs.mkdirSync(PERSIST_DIR, { recursive: true });
   }
 
+  /** Reload today's persisted sessions (server restart recovery). Call before serving. */
+  loadFromDisk(): number {
+    if (!fs.existsSync(PERSIST_DIR)) return 0;
+    const today = new Date().toISOString().slice(0, 10);
+    const persistWas = this.persist;
+    this.persist = false; // don't re-append what we're reading back
+    let loaded = 0;
+    for (const name of fs.readdirSync(PERSIST_DIR).sort()) {
+      if (!name.startsWith(today) || !name.endsWith(".jsonl")) continue;
+      const lines = fs.readFileSync(path.join(PERSIST_DIR, name), "utf8").split("\n");
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        try {
+          const { seq: _seq, ts, ...partial } = JSON.parse(line) as BeholderEvent;
+          this.add(partial, ts);
+          loaded++;
+        } catch {
+          // tolerate torn writes from a crashed server
+        }
+      }
+    }
+    this.persist = persistWas;
+    return loaded;
+  }
+
   /** Ingest a normalized (seq/ts-less) event: stamp, index, persist, broadcast. */
   add(partial: Omit<BeholderEvent, "seq" | "ts">, ts = Date.now()): BeholderEvent {
     const event: BeholderEvent = { ...partial, seq: ++this.seq, ts };

@@ -6,7 +6,12 @@ const [, , cmd = "serve", ...rest] = process.argv;
 switch (cmd) {
   case "serve": {
     const { startServer } = await import("../src/server/main.ts");
-    startServer({ dumpRaw: rest.includes("--dump-raw") });
+    startServer({ dumpRaw: rest.includes("--dump-raw"), resume: rest.includes("--resume") });
+    break;
+  }
+  case "init": {
+    const { initSettings } = await import("../src/server/init.ts");
+    initSettings(rest.includes("--project"));
     break;
   }
   case "fake": {
@@ -22,6 +27,6 @@ switch (cmd) {
     break;
   }
   default:
-    console.error(`unknown command: ${cmd}\nusage: beholder [serve|fake] ...`);
+    console.error(`unknown command: ${cmd}\nusage: beholder [serve|init|fake] ...`);
     process.exit(1);
 }
